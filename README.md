@@ -12,7 +12,7 @@ The project currently has existing Loki Store tables (`profiles`, `orders`, `sup
 2. Build > Build Bundle(s) / APK(s) > Build APK(s).
 3. Debug APK output: `app/build/outputs/apk/debug/app-debug.apk`.
 
-Or push this project to GitHub; the workflow in `.github/workflows/android.yml` builds a debug APK and publishes it as an Actions artifact.
+Or upload the contents of this folder to the root of your existing GitHub repository and commit to `main`. The workflow at `.github/workflows/android.yml` builds a V3 debug APK with Gradle 8.11.1 and publishes it as the `LOKI-SENSI-V3-debug-apk` Actions artifact. It does not extract or build the old V2 ZIP.
 
 ## Important setup still required
 - Apply the additive SQL migration after reviewing it in Supabase SQL Editor.
@@ -21,5 +21,5 @@ Or push this project to GitHub; the workflow in `.github/workflows/android.yml` 
 - Replace the placeholder legal text with your actual privacy policy and terms before public release.
 
 ## Current implementation status
-Included: native Compose UI, email/password sign-up and sign-in, Google OAuth redirect entry point, home/generator/player/saved/profile/settings screens, deterministic same-device sensitivity generation, local saved-profile state, dark/light preference control UI, and Supabase schema migration.
+Included: native Compose UI, email/password sign-up and sign-in, Google OAuth redirect entry point, home/generator/player/saved/profile/settings screens, deterministic same-device sensitivity generation, in-memory saved-profile state, dark/light preference control UI, and Supabase schema migration. The workflow and root Gradle plugin versions are configured for Android Gradle Plugin 8.9.2 with Gradle 8.11.1.
 Not yet complete: remote profile persistence wiring, durable local persistence, native Google Credential Manager configuration, verified remote session listing/revocation, secure account deletion Edge Function, push notifications, full privacy/terms pages, and release signing. Do not publish as production-ready until these are completed and tested.
