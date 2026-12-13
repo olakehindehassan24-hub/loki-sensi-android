@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.auth.currentSessionOrNull
 import io.github.jan.supabase.auth.providers.Email
 import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.handleDeeplinks
