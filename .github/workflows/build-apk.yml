@@ -4,39 +4,90 @@ name: Build LOKI SENSI APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
+    name: Build Android APK
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Download repository files
+        uses: actions/checkout@v4
 
-      - name: Extract uploaded ZIP
+      - name: Find and extract Android project ZIP
+        shell: bash
         run: |
-          mkdir extracted
-          unzip -q *.zip -d extracted
-          cp -R extracted/loki_sensi_android/. .
+          set -euo pipefail
 
-      - uses: actions/setup-java@v4
+          ZIP_FILE=$(find . -maxdepth 1 -type f -iname "*.zip" | head -n 1)
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: No ZIP file found in repository root."
+            echo "Upload LOKI_SENSI_ANDROID_BUILDER.zip first."
+            exit 1
+          fi
+
+          mkdir -p extracted
+
+          unzip -q "$ZIP_FILE" -d extracted
+
+          PROJECT_FILE=$(find extracted -name settings.gradle -type f | head -n 1)
+
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "ERROR: Android project settings.gradle not found."
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$PROJECT_FILE")
+
+          cp -R "$PROJECT_DIR"/. .
+
+          echo "Android project extracted successfully."
+          test -f app/build.gradle
+          test -f app/src/main/AndroidManifest.xml
+
+      - name: Install Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
       - name: Build APK
-        run: gradle assembleDebug
+        run: gradle --no-daemon assembleDebug
 
-      - name: Prepare base.apk
+      - name: Verify and rename APK
+        shell: bash
         run: |
-          mkdir output
-          cp app/build/outputs/apk/debug/app-debug.apk output/base.apk
+          set -euo pipefail
 
-      - uses: actions/upload-artifact@v4
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+
+          if [ ! -f "$APK" ]; then
+            echo "ERROR: APK was not generated."
+            exit 1
+          fi
+
+          mkdir -p output
+          cp "$APK" output/base.apk
+
+          echo "APK successfully created."
+          ls -lh output/base.apk
+
+      - name: Upload downloadable APK
+        uses: actions/upload-artifact@v4
         with:
           name: loki-sensi-base-apk
           path: output/base.apk
+          if-no-files-found: error
+          retention-days: 14
           
