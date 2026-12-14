@@ -1,25 +1,26 @@
 # LOKI SENSI V3 — Native Android
 
-A fresh Kotlin + Jetpack Compose Android project. It is not an AppDeploy/WebView app.
+This is a native Kotlin + Jetpack Compose Android project (not a WebView).
 
-## Backend
-Connected to the existing Supabase project `new Loki store` using its project URL and **publishable** client key. No service-role key is included in the app.
+## Build APK with GitHub Actions
+1. Upload the complete contents of this ZIP to the root of `loki-sensi-android`, replacing the old flattened project files.
+2. Commit to `main`.
+3. Open **Actions → Build LOKI SENSI V3 APK → Run workflow**.
+4. When complete, open the run and download the `loki-sensi-v3-apk` artifact.
 
-The project currently has existing Loki Store tables (`profiles`, `orders`, `support_tickets`, etc.). V3 adds separate `sensi_*` tables only; the SQL migration is supplied in `supabase/migrations/001_loki_sensi_v3.sql` and is **not applied automatically**.
+The workflow uses Java 17, Android SDK 35, Android Gradle Plugin 8.9.2, Kotlin 2.0.21 and Gradle 8.11.1.
 
-## Build APK
-1. Open this folder in Android Studio (latest stable) and allow Gradle sync.
-2. Build > Build Bundle(s) / APK(s) > Build APK(s).
-3. Debug APK output: `app/build/outputs/apk/debug/app-debug.apk`.
+## Included
+- Native Compose interface with Home, Generate, Saved and Profile sections.
+- Deterministic sensitivity generation for a phone model.
+- Supabase email/password sign-up and sign-in via the project's public client key.
+- Google OAuth browser launch and app deep-link registration.
+- Local sign-in token storage and WhatsApp community link.
+- Additive Supabase migration under `supabase/migrations/`.
 
-Or upload the contents of this folder to the root of your existing GitHub repository and commit to `main`. The workflow at `.github/workflows/android.yml` builds a V3 debug APK with Gradle 8.11.1 and publishes it as the `LOKI-SENSI-V3-debug-apk` Actions artifact. It does not extract or build the old V2 ZIP.
-
-## Important setup still required
-- Apply the additive SQL migration after reviewing it in Supabase SQL Editor.
-- Enable Google provider in Supabase Auth and configure Google OAuth Web + Android client IDs. Google Android OAuth requires SHA-1 for the signing certificate; get it from `./gradlew signingReport` after Android Studio/Gradle setup. Add the Web client ID in the native Google configuration if switching to Credential Manager.
-- Account deletion and remote session revocation must be implemented as authenticated Edge Functions using server-side secrets. Never place a Supabase service-role key in the APK.
-- Replace the placeholder legal text with your actual privacy policy and terms before public release.
-
-## Current implementation status
-Included: native Compose UI, email/password sign-up and sign-in, Google OAuth redirect entry point, home/generator/player/saved/profile/settings screens, deterministic same-device sensitivity generation, in-memory saved-profile state, dark/light preference control UI, and Supabase schema migration. The workflow and root Gradle plugin versions are configured for Android Gradle Plugin 8.9.2 with Gradle 8.11.1.
-Not yet complete: remote profile persistence wiring, durable local persistence, native Google Credential Manager configuration, verified remote session listing/revocation, secure account deletion Edge Function, push notifications, full privacy/terms pages, and release signing. Do not publish as production-ready until these are completed and tested.
+## Important limitations before public release
+- Saved sensitivity profiles are currently held in app memory and are not yet synchronized to Supabase or persisted across app restarts.
+- Google OAuth callback/token exchange must be configured and tested with the Supabase redirect allow-list and Android app signing fingerprints. The button starts the OAuth flow; it is not represented as fully verified end-to-end.
+- Apply the SQL migration manually in Supabase SQL Editor after review.
+- Secure account deletion, remote session revocation, push notifications, full legal pages and release signing still need implementation.
+- Never put a Supabase service-role key in the Android app. The included key is the project's public client key.
