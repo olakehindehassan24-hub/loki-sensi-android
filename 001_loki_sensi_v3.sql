@@ -1,4 +1,4 @@
--- LOKI SENSI V3 additive schema. Does not alter existing Loki Store tables.
+-- Additive LOKI SENSI V3 tables. Does not modify existing Loki Store tables.
 create table if not exists public.sensi_profiles (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
